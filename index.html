@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>Jahres‑Ziel‑Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <style>
+    :root {
+      --bg-color: #05060a;
+      --text-color: #f5f5f5;
+      --accent-soll: #ff4b5c;
+      --accent-ist: #3ddc97;
+      --accent-lines: #444b5a;
+      --card-bg: #11141c;
+      --button-gradient-start: #3a7bd5;
+      --button-gradient-end: #00d2ff;
+      --danger-color: #ff4b5c;
+      --positive-color: #3ddc97;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: auto;
+      background: radial-gradient(circle at top, #151827 0, #05060a 55%, #000000 100%);
+      color: var(--text-color);
+      font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 10vh 16px 10vh;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .title {
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+
+    .settings-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      background: linear-gradient(135deg, #444b5a, #222632);
+      color: var(--text-color);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .category-section {
+      margin-bottom: 10px;
+    }
+
+    .category-label {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      margin-bottom: 4px;
+    }
+
+    .category-list {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .category-button {
+      flex: 0 0 auto;
+      min-width: 110px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: none;
+      background-image: linear-gradient(135deg, var(--button-gradient-start), var(--button-gradient-end));
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      opacity: 0.85;
+    }
+
+    .category-button.active {
+      opacity: 1;
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.25);
+    }
+
+    .category-button.add {
+      background-image: linear-gradient(135deg, #444b5a, #222632);
+    }
+
+    .info-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .info-box {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 8px 10px;
+      min-height: 60px;
+    }
+
+    .info-label {
+      font-size: 0.7rem;
+      opacity: 0.7;
+    }
+
+    .info-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .positive { color: var(--positive-color); }
+    .negative { color: var(--danger-color); }
+
+    .chart-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 6px 0 12px;
+    }
+
+    .chart-card {
+      background: radial-gradient(circle at top, #1b1f30 0, #101320 55%, #05060a 100%);
+      border-radius: 20px;
+      padding: 12px;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    .chart-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 1 / 1;
+    }
+
+    canvas#yearChart {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .chart-center-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+      width: 80%;
+    }
+
+    .chart-center-text .name {
+      font-weight: 600;
+      margin-bottom: 4px;
+      font-size: 0.9rem;
+    }
+
+    .chart-center-text .line {
+      font-size: 0.75rem;
+      opacity: 0.85;
+    }
+
+    .input-section {
+      margin-top: 8px;
+      margin-bottom: 10vh;
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .input-label {
+      font-size: 0.8rem;
+      opacity: 0.7;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .minus-toggle {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid #333849;
+      background: #181b26;
+      color: var(--text-color);
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .minus-toggle.active {
+      background: #3b1b1f;
+      border-color: var(--danger-color);
+      color: var(--danger-color);
+    }
+
+    .progress-input {
+      flex: 1;
+      border-radius: 12px;
+      border: 1px solid #333849;
+      background: #181b26;
+      color: var(--text-color);
+      padding: 10px 12px;
+      font-size: 1rem;
+    }
+
+    .ok-button {
+      min-width: 80px;
+      border-radius: 12px;
+      border: none;
+      background-image: linear-gradient(135deg, #3ddc97, #00b894);
+      color: #000;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      max-height: 80vh;
+      background: #05060a;
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .modal-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      border: none;
+      background: transparent;
+      color: var(--text-color);
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .modal-content {
+      overflow-y: auto;
+      padding-right: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-section {
+      background: #101320;
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    .modal-section-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .field-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .field {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .field label {
+      font-size: 0.7rem;
+      opacity: 0.7;
+    }
+
+    .field input[type="text"],
+    .field input[type="number"],
+    .field input[type="date"],
+    .field input[type="color"] {
+      border-radius: 10px;
+      border: 1px solid #333849;
+      background: #181b26;
+      color: var(--text-color);
+      padding: 6px 8px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .field input[type="color"] {
+      padding: 0;
+      height: 32px;
+    }
+
+    .small-button {
+      border-radius: 10px;
+      border: none;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      background-image: linear-gradient(135deg, #3a7bd5, #00d2ff);
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .category-manage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+
+    .category-manage-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: #181b26;
+      font-size: 0.85rem;
+    }
+
+    .category-manage-name {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .category-manage-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .danger-button {
+      border-radius: 10px;
+      border: none;
+      padding: 6px 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      background: #3b1b1f;
+      color: var(--danger-color);
+    }
+
+    .rename-button {
+      border-radius: 10px;
+      border: none;
+      padding: 6px 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      background: #1b283b;
+      color: #9bb4ff;
+    }
+
+    .modal-note {
+      font-size: 0.7rem;
+      opacity: 0.7;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="title">Jahres‑Ziel‑Tracker</div>
+    <button class="settings-btn" id="openSettings">⚙️ Einstellungen</button>
+  </header>
+
+  <section class="category-section">
+    <div class="category-label">Kategorie auswählen</div>
+    <div class="category-list" id="categoryList"></div>
+  </section>
+
+  <section class="info-row">
+    <div class="info-box">
+      <div class="info-label">Ist gesamt</div>
+      <div class="info-value" id="infoIst">0</div>
+    </div>
+    <div class="info-box">
+      <div class="info-label">Soll bis heute</div>
+      <div class="info-value" id="infoSoll">0</div>
+    </div>
+    <div class="info-box">
+      <div class="info-label">Abweichung</div>
+      <div class="info-value" id="infoDiff">0</div>
+    </div>
+  </section>
+
+  <section class="info-row">
+    <div class="info-box" style="grid-column: span 3;">
+      <div class="info-label">Durchschnittlich erforderliche Tagesnorm (Restjahr)</div>
+      <div class="info-value" id="infoDailyNeed">0</div>
+    </div>
+  </section>
+
+  <section class="chart-container">
+    <div class="chart-card">
+      <div class="chart-wrapper">
+        <canvas id="yearChart"></canvas>
+        <div class="chart-center-text">
+          <div class="name" id="centerName">Keine Kategorie</div>
+          <div class="line" id="centerSoll">Soll: –</div>
+          <div class="line" id="centerIst">Ist: –</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="input-section">
+    <div class="input-label">Tagesfortschritt eingeben (Minuswerte zur Korrektur erlaubt)</div>
+    <div class="input-row">
+      <button class="minus-toggle" id="minusToggle">−</button>
+      <input
+        id="progressInput"
+        class="progress-input"
+        type="text"
+        inputmode="decimal"
+        placeholder="z. B. 5 oder 5,2"
+      />
+      <button class="ok-button" id="okButton">OK</button>
+    </div>
+  </section>
+</div>
+
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Einstellungen</div>
+      <button class="modal-close" id="closeSettings">&times;</button>
+    </div>
+    <div class="modal-content">
+      <div class="modal-section">
+        <div class="modal-section-title">Kategorie anlegen</div>
+        <div class="field-row">
+          <div class="field">
+            <label for="newCategoryName">Name</label>
+            <input id="newCategoryName" type="text" placeholder="z. B. Joggen" />
+          </div>
+          <div class="field">
+            <label for="newCategoryGoal">Jahresziel</label>
+            <input id="newCategoryGoal" type="number" step="0.01" placeholder="z. B. 365" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="newCategoryStart">Startdatum</label>
+            <input id="newCategoryStart" type="date" />
+          </div>
+          <div class="field">
+            <label for="newCategoryEnd">Enddatum</label>
+            <input id="newCategoryEnd" type="date" />
+          </div>
+        </div>
+        <button class="small-button" id="addCategoryBtn">+</button>
+        <div class="modal-note">
+          Standard: 01.01. bis 31.12. des aktuellen Jahres.
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-section-title">Kategorien verwalten</div>
+        <div class="category-manage-list" id="manageCategoryList"></div>
+        <div class="modal-note">
+          Tippe auf „Umbenennen“, um den Namen einer Kategorie zu ändern.
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-section-title">Farbschema</div>
+        <div class="field-row">
+          <div class="field">
+            <label for="colorBg">Hintergrund</label>
+            <input id="colorBg" type="color" />
+          </div>
+          <div class="field">
+            <label for="colorText">Text</label>
+            <input id="colorText" type="color" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="colorSoll">Soll‑Farbe</label>
+            <input id="colorSoll" type="color" />
+          </div>
+          <div class="field">
+            <label for="colorIst">Ist‑Farbe</label>
+            <input id="colorIst" type="color" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="colorLines">Hilfslinien</label>
+            <input id="colorLines" type="color" />
+          </div>
+        </div>
+        <div class="modal-note">
+          Änderungen wirken sofort auf Diagramm und Layout.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const state = {
+    categories: [],
+    activeCategoryId: null,
+    theme: {
+      bg: getComputedStyle(document.documentElement).getPropertyValue('--bg-color').trim(),
+      text: getComputedStyle(document.documentElement).getPropertyValue('--text-color').trim(),
+      soll: getComputedStyle(document.documentElement).getPropertyValue('--accent-soll').trim(),
+      ist: getComputedStyle(document.documentElement).getPropertyValue('--accent-ist').trim(),
+      lines: getComputedStyle(document.documentElement).getPropertyValue('--accent-lines').trim()
+    },
+    minusActive: false
+  };
+
+  function startOfDay(date) {
+    const d = new Date(date);
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+
+  function diffDaysInclusive(start, end) {
+    const ms = startOfDay(end) - startOfDay(start);
+    return Math.floor(ms / (1000 * 60 * 60 * 24)) + 1;
+  }
+
+  function clampDate(date, min, max) {
+    const t = startOfDay(date).getTime();
+    if (t < startOfDay(min).getTime()) return startOfDay(min);
+    if (t > startOfDay(max).getTime()) return startOfDay(max);
+    return startOfDay(date);
+  }
+
+  function createDefaultCategory() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const start = new Date(year, 0, 1);
+    const end = new Date(year, 11, 31);
+    return {
+      id: 'cat-1',
+      name: 'Beispiel: Joggen',
+      goal: 365,
+      startDate: start,
+      endDate: end,
+      entries: []
+    };
+  }
+
+  function addCategory(name, goal, startDate, endDate) {
+    const id = 'cat-' + (state.categories.length + 1) + '-' + Date.now();
+    const cat = {
+      id,
+      name: name || 'Kategorie ' + (state.categories.length + 1),
+      goal: goal > 0 ? goal : 0,
+      startDate: startDate,
+      endDate: endDate,
+      entries: []
+    };
+    state.categories.push(cat);
+    if (!state.activeCategoryId) {
+      state.activeCategoryId = cat.id;
+    }
+    renderCategories();
+    renderManageCategories();
+    updateAll();
+  }
+
+  function deleteCategory(id) {
+    const idx = state.categories.findIndex(c => c.id === id);
+    if (idx >= 0) {
+      state.categories.splice(idx, 1);
+      if (state.activeCategoryId === id) {
+        state.activeCategoryId = state.categories[0] ? state.categories[0].id : null;
+      }
+      renderCategories();
+      renderManageCategories();
+      updateAll();
+    }
+  }
+
+  function renameCategory(id, newName) {
+    const cat = state.categories.find(c => c.id === id);
+    if (cat && newName && newName.trim()) {
+      cat.name = newName.trim();
+      renderCategories();
+      renderManageCategories();
+      updateAll();
+    }
+  }
+
+  function getActiveCategory() {
+    return state.categories.find(c => c.id === state.activeCategoryId) || null;
+  }
+
+  const categoryListEl = document.getElementById('categoryList');
+  const manageCategoryListEl = document.getElementById('manageCategoryList');
+
+  function renderCategories() {
+    categoryListEl.innerHTML = '';
+    state.categories.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.className = 'category-button' + (cat.id === state.activeCategoryId ? ' active' : '');
+      btn.textContent = cat.name;
+      btn.addEventListener('click', () => {
+        state.activeCategoryId = cat.id;
+        renderCategories();
+        updateAll();
+      });
+      categoryListEl.appendChild(btn);
+    });
+
+    const addBtn = document.createElement('button');
+    addBtn.className = 'category-button add';
+    addBtn.textContent = '+ Neu';
+    addBtn.addEventListener('click', () => {
+      openSettingsModal();
+    });
+    categoryListEl.appendChild(addBtn);
+  }
+
+  function renderManageCategories() {
+    manageCategoryListEl.innerHTML = '';
+    if (state.categories.length === 0) {
+      const empty = document.createElement('div');
+      empty.textContent = 'Noch keine Kategorien angelegt.';
+      empty.style.fontSize = '0.8rem';
+      empty.style.opacity = '0.7';
+      manageCategoryListEl.appendChild(empty);
+      return;
+    }
+    state.categories.forEach(cat => {
+      const row = document.createElement('div');
+      row.className = 'category-manage-item';
+
+      const nameSpan = document.createElement('div');
+      nameSpan.className = 'category-manage-name';
+      nameSpan.textContent = cat.name;
+
+      const actions = document.createElement('div');
+      actions.className = 'category-manage-actions';
+
+      const renameBtn = document.createElement('button');
+      renameBtn.className = 'rename-button';
+      renameBtn.textContent = 'Umbenennen';
+      renameBtn.addEventListener('click', () => {
+        const newName = prompt('Neuer Name für die Kategorie:', cat.name);
+        if (newName !== null) {
+          renameCategory(cat.id, newName);
+        }
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'danger-button';
+      delBtn.textContent = 'Löschen';
+      delBtn.addEventListener('click', () => {
+        if (confirm('Kategorie wirklich löschen?')) {
+          deleteCategory(cat.id);
+        }
+      });
+
+      actions.appendChild(renameBtn);
+      actions.appendChild(delBtn);
+
+      row.appendChild(nameSpan);
+      row.appendChild(actions);
+      manageCategoryListEl.appendChild(row);
+    });
+  }
+
+  const infoIstEl = document.getElementById('infoIst');
+  const infoSollEl = document.getElementById('infoSoll');
+  const infoDiffEl = document.getElementById('infoDiff');
+  const infoDailyNeedEl = document.getElementById('infoDailyNeed');
+
+  function formatNumber(value) {
+    return value.toLocaleString('de-DE', { maximumFractionDigits: 2 });
+  }
+
+  function updateInfoBoxes() {
+    const cat = getActiveCategory();
+    if (!cat) {
+      infoIstEl.textContent = '0';
+      infoSollEl.textContent = '0';
+      infoDiffEl.textContent = '0';
+      infoDiffEl.classList.remove('positive', 'negative');
+      infoDailyNeedEl.textContent = '0';
+      return;
+    }
+
+    const totalDays = diffDaysInclusive(cat.startDate, cat.endDate);
+    const today = clampDate(new Date(), cat.startDate, cat.endDate);
+    const daysElapsed = diffDaysInclusive(cat.startDate, today);
+
+    const ist = cat.entries.reduce((sum, v) => sum + v, 0);
+    const sollBisHeute = totalDays > 0 ? (cat.goal / totalDays) * daysElapsed : 0;
+    const diff = ist - sollBisHeute;
+    const remainingDays = Math.max(totalDays - daysElapsed, 0);
+    const remainingGoal = cat.goal - ist;
+    const dailyNeed = remainingDays > 0 ? remainingGoal / remainingDays : 0;
+
+    infoIstEl.textContent = formatNumber(ist);
+    infoSollEl.textContent = formatNumber(sollBisHeute);
+    infoDiffEl.textContent = formatNumber(diff);
+    infoDiffEl.classList.remove('positive', 'negative');
+    if (diff > 0.0001) {
+      infoDiffEl.classList.add('positive');
+    } else if (diff < -0.0001) {
+      infoDiffEl.classList.add('negative');
+    }
+
+    infoDailyNeedEl.textContent = remainingDays > 0
+      ? formatNumber(dailyNeed) + ' pro Tag'
+      : 'Zielzeitraum beendet';
+  }
+
+  const canvas = document.getElementById('yearChart');
+  const ctx = canvas.getContext('2d');
+  const centerNameEl = document.getElementById('centerName');
+  const centerSollEl = document.getElementById('centerSoll');
+  const centerIstEl = document.getElementById('centerIst');
+
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    const size = Math.min(rect.width, rect.height || rect.width);
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = size * ratio;
+    canvas.height = size * ratio;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
+
+  function drawChart() {
+    resizeCanvas();
+    const cat = getActiveCategory();
+    const width = canvas.width / (window.devicePixelRatio || 1);
+    const height = canvas.height / (window.devicePixelRatio || 1);
+    const cx = width / 2;
+    const cy = height / 2;
+    const radius = Math.min(width, height) / 2 * 0.9;
+
+    ctx.clearRect(0, 0, width, height);
+
+    ctx.fillStyle = '#05060a';
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = state.theme.lines;
+    ctx.lineWidth = 0.5;
+    const innerLineR = radius * 0.3;
+    const outerLineR = radius * 0.9;
+    for (let deg = 0; deg < 360; deg += 5) {
+      const rad = (deg - 90) * Math.PI / 180;
+      const x1 = Math.cos(rad) * innerLineR;
+      const y1 = Math.sin(rad) * innerLineR;
+      const x2 = Math.cos(rad) * outerLineR;
+      const y2 = Math.sin(rad) * outerLineR;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    if (!cat) {
+      centerNameEl.textContent = 'Keine Kategorie';
+      centerSollEl.textContent = 'Soll: –';
+      centerIstEl.textContent = 'Ist: –';
+      return;
+    }
+
+    const totalDays = diffDaysInclusive(cat.startDate, cat.endDate);
+    const today = clampDate(new Date(), cat.startDate, cat.endDate);
+    const daysElapsed = diffDaysInclusive(cat.startDate, today);
+    const ist = cat.entries.reduce((sum, v) => sum + v, 0);
+
+    const sollFraction = totalDays > 0 ? daysElapsed / totalDays : 0;
+    const istFraction = cat.goal > 0 ? Math.max(0, Math.min(ist / cat.goal, 1)) : 0;
+
+    const startAngle = -Math.PI / 2;
+    const sollAngle = startAngle + sollFraction * Math.PI * 2;
+    const istAngle = startAngle + istFraction * Math.PI * 2;
+
+    const sollRadius = radius * 0.6;
+    const sollWidth = radius * 0.6;
+    ctx.strokeStyle = state.theme.soll;
+    ctx.lineWidth = sollWidth;
+    ctx.lineCap = 'butt';
+    ctx.beginPath();
+    ctx.arc(cx, cy, sollRadius, startAngle, sollAngle, false);
+    ctx.stroke();
+
+    const istRadius = radius * 0.95;
+    const istWidth = radius * 0.1;
+    ctx.strokeStyle = state.theme.ist;
+    ctx.lineWidth = istWidth;
+    ctx.lineCap = 'butt';
+    ctx.beginPath();
+    ctx.arc(cx, cy, istRadius, startAngle, istAngle, false);
+    ctx.stroke();
+
+    const innerRadius = radius * 0.3;
+    ctx.fillStyle = '#05060a';
+    ctx.beginPath();
+    ctx.arc(cx, cy, innerRadius, 0, Math.PI * 2);
+    ctx.fill();
+
+    centerNameEl.textContent = cat.name;
+    centerSollEl.textContent = 'Soll: ' + formatNumber(cat.goal);
+    centerIstEl.textContent = 'Ist: ' + formatNumber(ist);
+  }
+
+  window.addEventListener('resize', drawChart);
+
+  const minusToggleEl = document.getElementById('minusToggle');
+  const progressInputEl = document.getElementById('progressInput');
+  const okButtonEl = document.getElementById('okButton');
+
+  minusToggleEl.addEventListener('click', () => {
+    state.minusActive = !state.minusActive;
+    minusToggleEl.classList.toggle('active', state.minusActive);
+  });
+
+  function parseInputValue() {
+    let raw = progressInputEl.value.trim();
+    if (!raw) return null;
+    raw = raw.replace(',', '.');
+    let value = parseFloat(raw);
+    if (isNaN(value)) return null;
+    if (state.minusActive && value > 0) {
+      value = -value;
+    }
+    return value;
+  }
+
+  function handleOk() {
+    const cat = getActiveCategory();
+    if (!cat) return;
+    const value = parseInputValue();
+    if (value === null || value === 0) {
+      progressInputEl.value = '';
+      return;
+    }
+    cat.entries.push(value);
+    progressInputEl.value = '';
+    state.minusActive = false;
+    minusToggleEl.classList.remove('active');
+    updateAll();
+  }
+
+  okButtonEl.addEventListener('click', handleOk);
+  progressInputEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      handleOk();
+    }
+  });
+
+  const settingsModalEl = document.getElementById('settingsModal');
+  const openSettingsBtn = document.getElementById('openSettings');
+  const closeSettingsBtn = document.getElementById('closeSettings');
+
+  function openSettingsModal() {
+    settingsModalEl.classList.add('active');
+  }
+
+  function closeSettingsModal() {
+    settingsModalEl.classList.remove('active');
+  }
+
+  openSettingsBtn.addEventListener('click', openSettingsModal);
+  closeSettingsBtn.addEventListener('click', closeSettingsModal);
+  settingsModalEl.addEventListener('click', (e) => {
+    if (e.target === settingsModalEl) {
+      closeSettingsModal();
+    }
+  });
+
+  const newCategoryNameEl = document.getElementById('newCategoryName');
+  const newCategoryGoalEl = document.getElementById('newCategoryGoal');
+  const newCategoryStartEl = document.getElementById('newCategoryStart');
+  const newCategoryEndEl = document.getElementById('newCategoryEnd');
+  const addCategoryBtn = document.getElementById('addCategoryBtn');
+
+  function initDefaultDatesInputs() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const start = new Date(year, 0, 1);
+    const end = new Date(year, 11, 31);
+    const toISO = (d) => d.toISOString().slice(0, 10);
+    newCategoryStartEl.value = toISO(start);
+    newCategoryEndEl.value = toISO(end);
+  }
+
+  addCategoryBtn.addEventListener('click', () => {
+    const name = newCategoryNameEl.value.trim();
+    const goal = parseFloat((newCategoryGoalEl.value || '').replace(',', '.')) || 0;
+    const startStr = newCategoryStartEl.value;
+    const endStr = newCategoryEndEl.value;
+    if (!startStr || !endStr) {
+      alert('Bitte Start- und Enddatum angeben.');
+      return;
+    }
+    const start = new Date(startStr + 'T00:00:00');
+    const end = new Date(endStr + 'T00:00:00');
+    if (end < start) {
+      alert('Enddatum darf nicht vor dem Startdatum liegen.');
+      return;
+    }
+    addCategory(name, goal, start, end);
+    newCategoryNameEl.value = '';
+    newCategoryGoalEl.value = '';
+  });
+
+  const colorBgEl = document.getElementById('colorBg');
+  const colorTextEl = document.getElementById('colorText');
+  const colorSollEl = document.getElementById('colorSoll');
+  const colorIstEl = document.getElementById('colorIst');
+  const colorLinesEl = document.getElementById('colorLines');
+
+  function rgbToHex(color) {
+    const ctxTmp = document.createElement('canvas').getContext('2d');
+    ctxTmp.fillStyle = color;
+    const computed = ctxTmp.fillStyle;
+    const m = computed.match(/^#([0-9a-f]{6})$/i);
+    if (m) return m[0];
+    return '#ffffff';
+  }
+
+  function initColorInputs() {
+    colorBgEl.value = rgbToHex(state.theme.bg);
+    colorTextEl.value = rgbToHex(state.theme.text);
+    colorSollEl.value = rgbToHex(state.theme.soll);
+    colorIstEl.value = rgbToHex(state.theme.ist);
+    colorLinesEl.value = rgbToHex(state.theme.lines);
+  }
+
+  function applyTheme() {
+    document.documentElement.style.setProperty('--bg-color', state.theme.bg);
+    document.documentElement.style.setProperty('--text-color', state.theme.text);
+    document.documentElement.style.setProperty('--accent-soll', state.theme.soll);
+    document.documentElement.style.setProperty('--accent-ist', state.theme.ist);
+    document.documentElement.style.setProperty('--accent-lines', state.theme.lines);
+    drawChart();
+  }
+
+  colorBgEl.addEventListener('input', () => {
+    state.theme.bg = colorBgEl.value;
+    applyTheme();
+  });
+  colorTextEl.addEventListener('input', () => {
+    state.theme.text = colorTextEl.value;
+    applyTheme();
+  });
+  colorSollEl.addEventListener('input', () => {
+    state.theme.soll = colorSollEl.value;
+    applyTheme();
+  });
+  colorIstEl.addEventListener('input', () => {
+    state.theme.ist = colorIstEl.value;
+    applyTheme();
+  });
+  colorLinesEl.addEventListener('input', () => {
+    state.theme.lines = colorLinesEl.value;
+    applyTheme();
+  });
+
+  function updateAll() {
+    updateInfoBoxes();
+    drawChart();
+  }
+
+  function init() {
+    const defaultCat = createDefaultCategory();
+    state.categories.push(defaultCat);
+    state.activeCategoryId = defaultCat.id;
+
+    renderCategories();
+    renderManageCategories();
+    initDefaultDatesInputs();
+    initColorInputs();
+    updateAll();
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
